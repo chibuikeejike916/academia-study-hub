@@ -8,15 +8,15 @@
 <body bgcolor="#eef2f7" text="#1f2937" link="#1d4ed8" vlink="#1d4ed8">
 
 <!-- HEADER -->
-<table width="100%"bgcolor="black"cellpadding="24">
+<table width="100%" bgcolor="black" cellpadding="24">
   <tr><td align="center">
-    <font color="gold"size="7"face="Aerial">Academia Study Hub</font>
-    <hr width="30%"color="gold">
+    <font color="gold" size="7" face="Arial">Academia Study Hub</font>
+    <hr width="30%" color="gold">
     <p><a href="index.html"><font color="white">Home.</font></a> |
-      <a href="notes(1).html"><font color="white">Notes and PDFs.</font></a> |
+      <a href="notes.html"><font color="white">Notes and PDFs.</font></a> |
       <a href="key-notes.html"><font color="white">Key Notes.</font></a> |
       <a href="quiz.html"><font color="white">Quiz.</font></a> |
-      <a href="resources.html"><font color="white">Resources.</font></a>
+      <a href="resources.html"><font color="white">Resources.</font></a></p>
   </td></tr>
 </table>
 <br>
@@ -25,11 +25,49 @@
 <table align="center" width="92%" bgcolor="#ffffff" cellpadding="18">
 <tr><td><font face="Arial">
 <h1>Resources</h1>
-<p>No resources added yet.</p>
+<div id="resources"></div>
 </font></td></tr>
 </table>
 
 <hr>
 <p align="center"><small>&copy; 2026 Academia Study Hub. <a href="#">Back to top</a></small></p>
+<script>
+var sites = [
+  ["Wikipedia", "https://en.wikipedia.org/w/index.php?search="],
+  ["Khan Academy", "https://www.khanacademy.org/search?page_search_query="],
+  ["YouTube lessons", "https://www.youtube.com/results?search_query="],
+  ["Google Scholar", "https://scholar.google.com/scholar?q="],
+  ["Google", "https://www.google.com/search?q="]
+];
+
+var notes = [];
+try { notes = JSON.parse(localStorage.getItem("ashNotes")) || []; } catch (e) {}
+
+var box = document.getElementById("resources");
+
+function add(parent, tag, text) {
+  var el = document.createElement(tag);
+  el.textContent = text || "";
+  parent.appendChild(el);
+  return el;
+}
+
+var seen = {};
+notes.forEach(function (note) {
+  var key = note.topic.toLowerCase();
+  if (seen[key]) return;
+  seen[key] = true;
+  add(box, "h2", note.topic);
+  var ul = add(box, "ul");
+  sites.forEach(function (site) {
+    var link = add(add(ul, "li"), "a", site[0]);
+    link.href = site[1] + encodeURIComponent(note.topic);
+    link.target = "_blank";
+    link.rel = "noopener";
+  });
+});
+
+if (!notes.length) add(box, "p", "No topics yet. Save a note on the Notes page first.");
+</script>
 </body>
 </html>
