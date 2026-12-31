@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Key Notes | Academia Study Hub</title>
 </head>
-<body bgcolor="#eef2f7" text="#1f2937">
+<body bgcolor="#eef2f7" text="#1f2937" link="#1d4ed8" vlink="#1d4ed8">
 
 <table width="100%" bgcolor="black" cellpadding="24">
 <tr><td align="center">
-  <font color="#ffd700" size="7" face="Aerial">Academia Study Hub</font>
+  <font color="#ffd700" size="7" face="Arial">Academia Study Hub</font>
   <hr width="30%" color="#ffd700">
   <p><a href="index.html"><font color="white">Home</font></a> |
-  <a href="notes(1).html"><font color="white">Notes and PDFs</font></a> |
+  <a href="notes.html"><font color="white">Notes and PDFs</font></a> |
   <a href="key-notes.html"><font color="white">Key Notes</font></a> |
   <a href="quiz.html"><font color="white">Quiz</font></a> |
   <a href="resources.html"><font color="white">Resources</font></a></p>
@@ -22,13 +23,57 @@
 <table align="center" width="92%" bgcolor="#ffffff" cellpadding="18">
 <tr><td><font face="Arial">
   <h1>Key Notes</h1>
-  <h2>Topic name</h2>
-  <ul>
-    <li><mark>Important definition:</mark> explain it here.</li>
-    <li>A normal sentence with a <mark>key word</mark>.</li>
-  </ul>
+  <div id="keys"></div>
+  <p><a href="notes.html">Read the notes</a> | <a href="quiz.html">Take the quiz</a></p>
 </font></td></tr>
 </table>
 
+<hr>
+<p align="center"><small>&copy; 2026 Academia Study Hub. <a href="#">Back to top</a></small></p>
+<script>
+function getNotes() {
+  try { return JSON.parse(localStorage.getItem("ashNotes")) || []; } catch (e) { return []; }
+}
+
+function sentences(text) {
+  return text.split(/\n+|(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+// Finds "Term is ...", "Term means ..." or "Term: ..."
+function definition(sentence) {
+  var m = sentence.match(/^(.{2,60}?)(?:\s*:\s+|\s+(?:is defined as|refers to|is called|means|is|are)\s+)(.+)$/i);
+  if (!m) return null;
+  var term = m[1].replace(/^[-*•\d.)\s]+/, "").replace(/^(a|an|the)\s+/i, "");
+  if (!term || term.split(/\s+/).length > 5 || /^(it|this|that|these|those|they|there|he|she|we|you|what|which|who)\b/i.test(term)) return null;
+  return { term: term, meaning: m[2].replace(/[.!?]+$/, "") };
+}
+
+function add(parent, tag, text) {
+  var el = document.createElement(tag);
+  el.textContent = text || "";
+  parent.appendChild(el);
+  return el;
+}
+
+var box = document.getElementById("keys");
+getNotes().forEach(function (note) {
+  var picked = sentences(note.text).filter(function (s) {
+    return definition(s) || /\b(important|remember|must|note that|formula|key)\b|=/i.test(s);
+  });
+  if (!picked.length) return;
+  add(box, "h2", note.topic);
+  var ul = add(box, "ul");
+  picked.forEach(function (s) {
+    var li = add(ul, "li"), d = definition(s);
+    if (d) {
+      add(li, "mark", d.term);
+      li.appendChild(document.createTextNode(": " + d.meaning));
+    } else {
+      add(li, "mark", s);
+    }
+  });
+});
+if (!box.children.length) add(box, "p", "No key points yet. Save a note with sentences like \"A compiler is a program that translates code.\"");
+</script>
 </body>
 </html>

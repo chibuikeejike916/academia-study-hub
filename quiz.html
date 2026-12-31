@@ -8,15 +8,15 @@
 <body bgcolor="#eef2f7" text="#1f2937" link="#1d4ed8" vlink="#1d4ed8">
 
 <!-- HEADER -->
-<table width="100%"bgcolor="black"cellpadding="24">
+<table width="100%" bgcolor="black" cellpadding="24">
   <tr><td align="center">
-    <font color="gold"size="7"face="Aerial">Academia Study Hub</font>
-    <hr width="30%"color="gold">
+    <font color="gold" size="7" face="Arial">Academia Study Hub</font>
+    <hr width="30%" color="gold">
     <p><a href="index.html"><font color="white">Home.</font></a> |
-      <a href="notes(1).html"><font color="white">Notes and PDFs.</font></a> |
+      <a href="notes.html"><font color="white">Notes and PDFs.</font></a> |
       <a href="key-notes.html"><font color="white">Key Notes.</font></a> |
       <a href="quiz.html"><font color="white">Quiz.</font></a> |
-      <a href="resources.html"><font color="white">Resources.</font></a>
+      <a href="resources.html"><font color="white">Resources.</font></a></p>
   </td></tr>
 </table>
 <br>
@@ -25,21 +25,100 @@
 <table align="center" width="92%" bgcolor="#ffffff" cellpadding="18">
 <tr><td><font face="Arial">
 <h1>Practice Quiz</h1>
-<p>No quiz added yet. Write questions from your notes.</p>
-<!-- Copy this block outside the comment for each question
-<p><b>Your question</b></p>
-<input type="radio" name="q1"> Option A<br>
-<input type="radio" name="q1"> Option B<br>
-<details>
-  <summary>Check answer</summary>
-  <p>The correct option</p>
-</details>
-(Use q2, q3 and so on for later questions.)
--->
+<form id="quiz">
+  <div id="questions"></div>
+  <p id="buttons"><input type="submit" value="Check score"> <input type="reset" value="Try again"></p>
+  <p id="result" role="status"></p>
+</form>
+<p><a href="key-notes.html">Revise the key notes</a> | <a href="notes.html">Read the notes</a></p>
 </font></td></tr>
 </table>
 
 <hr>
 <p align="center"><small>&copy; 2026 Academia Study Hub. <a href="#">Back to top</a></small></p>
+<script>
+function getNotes() {
+  try { return JSON.parse(localStorage.getItem("ashNotes")) || []; } catch (e) { return []; }
+}
+
+function sentences(text) {
+  return text.split(/\n+|(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+// Finds "Term is ...", "Term means ..." or "Term: ..."
+function definition(sentence) {
+  var m = sentence.match(/^(.{2,60}?)(?:\s*:\s+|\s+(?:is defined as|refers to|is called|means|is|are)\s+)(.+)$/i);
+  if (!m) return null;
+  var term = m[1].replace(/^[-*•\d.)\s]+/, "").replace(/^(a|an|the)\s+/i, "");
+  if (!term || term.split(/\s+/).length > 5 || /^(it|this|that|these|those|they|there|he|she|we|you|what|which|who)\b/i.test(term)) return null;
+  return { term: term, meaning: m[2].replace(/[.!?]+$/, "") };
+}
+
+function add(parent, tag, text) {
+  var el = document.createElement(tag);
+  el.textContent = text || "";
+  parent.appendChild(el);
+  return el;
+}
+
+var quiz = document.getElementById("quiz");
+var box = document.getElementById("questions");
+var result = document.getElementById("result");
+
+function shuffle(list) {
+  for (var i = list.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)), t = list[i];
+    list[i] = list[j];
+    list[j] = t;
+  }
+  return list;
+}
+
+var facts = [], terms = [], seen = {};
+getNotes().forEach(function (note) {
+  sentences(note.text).forEach(function (s) {
+    var d = definition(s);
+    if (d && !seen[d.term.toLowerCase()]) {
+      seen[d.term.toLowerCase()] = true;
+      facts.push(d);
+      terms.push(d.term);
+    }
+  });
+});
+
+if (facts.length < 2) {
+  add(box, "p", "Save at least two definitions in your notes to get a quiz.");
+  document.getElementById("buttons").hidden = true;
+} else {
+  shuffle(facts).forEach(function (fact, i) {
+    var set = add(box, "fieldset");
+    var safe = fact.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var clue = fact.meaning.replace(new RegExp(safe, "gi"), "_____");
+    add(add(set, "legend"), "b", (i + 1) + ". Which term matches: " + clue + "?");
+    var others = shuffle(terms.filter(function (t) { return t !== fact.term; })).slice(0, 3);
+    shuffle(others.concat(fact.term)).forEach(function (option) {
+      var label = add(set, "label");
+      var radio = add(label, "input");
+      radio.type = "radio";
+      radio.name = "q" + i;
+      radio.value = option === fact.term ? "right" : "wrong";
+      label.appendChild(document.createTextNode(" " + option));
+      add(set, "br");
+    });
+  });
+}
+
+quiz.onsubmit = function (e) {
+  e.preventDefault();
+  var total = facts.length;
+  var answered = quiz.querySelectorAll("input:checked").length;
+  var score = quiz.querySelectorAll('input[value="right"]:checked').length;
+  result.textContent = answered < total
+    ? "Answer all the questions first."
+    : "You scored " + score + " out of " + total + ".";
+};
+
+quiz.onreset = function () { result.textContent = ""; };
+</script>
 </body>
 </html>

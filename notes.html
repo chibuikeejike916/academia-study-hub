@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes and Guides | Academia Study Hub</title>
+</head>
+<body bgcolor="#eef2f7" text="#1f2937" link="#1d4ed8" vlink="#1d4ed8">
+
+<!-- HEADER -->
+<table width="100%" bgcolor="black" cellpadding="24">
+  <tr><td align="center">
+    <font color="gold" size="7" face="Arial">Academia Study Hub</font>
+    <hr width="30%" color="gold">
+    <p><a href="index.html"><font color="white">Home.</font></a> |
+      <a href="notes.html"><font color="white">Notes and PDFs.</font></a> |
+      <a href="key-notes.html"><font color="white">Key Notes.</font></a> |
+      <a href="quiz.html"><font color="white">Quiz.</font></a> |
+      <a href="resources.html"><font color="white">Resources.</font></a></p>
+  </td></tr>
+</table>
+<br>
+
+<!-- MAIN CONTENT: edit below this line -->
+<table align="center" width="92%" bgcolor="#ffffff" cellpadding="18">
+<tr><td><font face="Arial">
+<h1>Notes and PDFs</h1>
+<h2>Draft a note</h2>
+<p><i>Notes are saved in this browser, on this device only.</i></p>
+<form id="noteForm">
+  <p>Topic:<br><input type="text" id="topic" size="30" required></p>
+  <p>Notes:<br><textarea id="text" rows="8" cols="32" style="max-width:100%" required></textarea></p>
+  <p>View a file: <input type="file" id="file" accept=".pdf,.txt,image/*"> <a id="fileLink" target="_blank" hidden>Open file</a></p>
+  <input type="submit" value="Save note">
+  <input type="reset" value="Clear">
+  <p id="status" role="status"></p>
+</form>
+<h2>Saved notes</h2>
+<p id="empty">No topics added yet.</p>
+<div id="list"></div>
+
+<h2>Next step</h2>
+<p><a href="key-notes.html">Revise the key notes</a> | <a href="quiz.html">Take the quiz</a></p>
+<!-- To publish a note for all visitors, copy the lines below outside this comment and edit them
+<h3>Topic name</h3>
+<p>Your notes here</p>
+<p><a href="key-notes.html">Key notes</a> | <a href="quiz.html">Quiz</a></p>
+-->
+</font></td></tr>
+</table>
+
+<hr>
+<p align="center"><small>&copy; 2026 Academia Study Hub. <a href="#">Back to top</a></small></p>
+<script>
+var KEY = "ashNotes";
+var notes = [];
+try { notes = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+
+function byId(id) { return document.getElementById(id); }
+
+function add(parent, tag, text) {
+  var el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+function store(list) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+    notes = list;
+    show();
+    return true;
+  } catch (e) {
+    byId("status").textContent = "Could not save. Browser storage is full or blocked.";
+    return false;
+  }
+}
+
+function show() {
+  var list = byId("list");
+  list.textContent = "";
+  byId("empty").hidden = notes.length > 0;
+  notes.forEach(function (note, i) {
+    add(list, "h3", note.topic);
+    add(list, "p", note.text).style.whiteSpace = "pre-wrap";
+    var links = add(list, "p", "");
+    add(links, "a", "Key notes").href = "key-notes.html";
+    links.appendChild(document.createTextNode(" | "));
+    add(links, "a", "Quiz").href = "quiz.html";
+    links.appendChild(document.createTextNode(" "));
+    var del = add(links, "button", "Delete");
+    del.onclick = function () {
+      if (confirm("Delete this note?")) {
+        store(notes.filter(function (n, j) { return j !== i; }));
+      }
+    };
+  });
+}
+
+byId("noteForm").onreset = function () { byId("fileLink").hidden = true; byId("status").textContent = ""; };
+
+byId("noteForm").onsubmit = function (e) {
+  e.preventDefault();
+  var note = { topic: byId("topic").value.trim(), text: byId("text").value.trim() };
+  if (!note.topic || !note.text) {
+    byId("status").textContent = "Enter a topic and a note.";
+    return;
+  }
+  if (store(notes.concat(note))) {
+    this.reset();
+    byId("status").textContent = "Note saved.";
+  }
+};
+
+byId("file").onchange = function () {
+  var link = byId("fileLink");
+  link.hidden = !this.files[0];
+  if (this.files[0]) { link.href = URL.createObjectURL(this.files[0]); }
+};
+
+show();
+</script>
+</body>
+</html>
